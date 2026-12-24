@@ -119,6 +119,7 @@ engine.js      純邏輯：盤面權重、設定、中彩、JP、舞台（三輪
 game.js        UI：跑燈模式、轉盤、舞台演出、賓果板、音效／BGM、設定、押注與比大小
 sim.js         Node 平衡檢查：node sim.js [rounds]
 icon.* / manifest.webmanifest
+wrangler.jsonc Cloudflare Workers 設定（靜態資產為 repo 根目錄；merge main 自動部署、PR Preview）
 AGENTS.md      給 Cursor／Codex 維護者的說明
 ```
 
@@ -126,13 +127,13 @@ AGENTS.md      給 Cursor／Codex 維護者的說明
 
 ---
 
-## 發布（GitHub Pages）
+## 發布（GitHub Pages／Cloudflare Workers）
 
 本 repo 已從 **main** 根目錄部署。推上 `main` 後約 1～2 分鐘更新：
 
 https://chenchihcu.github.io/xiaomali-game/
 
-另有 Cloudflare Workers 版本：https://xiaomali-game.chihfu-chen-tw.workers.dev/ （repo 內沒有 wrangler 設定，由 Cloudflare 端產生，靜態資產目錄為 repo 根目錄；`.assetsignore` 排除 `.git`、文件與工具檔）。
+另有 Cloudflare Workers 版本：https://xiaomali-game.chihfu-chen-tw.workers.dev/ 。Workers 已接 Workers Builds 自動部署：merge／push 到 `main` 後自動部署正式站，PR 會產生 Preview build；設定在 repo 根目錄 `wrangler.jsonc`（靜態資產目錄為 repo 根目錄），`.assetsignore` 排除 `.git`、`*.md` 文件與工具檔。
 
 iPhone：Safari 打開 → 分享 → **加入主畫面**。直式、橫式都可玩（橫式為左盤面／右操作台）。
 
