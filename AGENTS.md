@@ -164,3 +164,33 @@ Agent 約束：
 3. `small` weight is the main house-edge lever (more ×3 stops → lower RTP). Stages stack on top of classic lights.
 4. Settings UI exposes presets + 中彩／連跑／JP rates + weight sliders + volumes — prefer those for player-facing knobs.
 5. Slot bonus pays only when the matched symbol was bet. Bingo detects all completed lines before clearing cells.
+
+## Code Review Rules
+
+審查 PR 時逐項核對；下列只列本 repo 已驗證的規則（來源：本檔上文與 `README.md`），未在程式／文件證實的數字或流程不要當成既定規則引用。
+
+### 判定邏輯
+- 純邏輯在 `engine.js`（`resolveRound(...)` 產生 steps），`game.js` 只演出 steps；UI 不得重擲（re-roll）引擎已決定的結果（例如 ONCE MORE 佇列、舞台觸發）。
+- 每局至多 1 個 mini-stage；ONCE MORE 連鎖受 `MAX_ONCE_MORE_CHAIN` 上限約束。舞台賠付沿用既有公式（`max(1, floor(totalBet×mult/6))`，mult>0 時），改公式須同步更新本檔與 `sim.js` 斷言。
+- 停燈權重用 `effectiveWeights`（`modes.once` 關閉時 ONCE MORE 權重為 0）；slot bonus 只在押中該符號時賠付；bingo 先偵測全部完成線再清除格子。
+- 改機率（`TRACK[].w`／`PRESETS`／`BONUS.*.chance`／舞台機率／`JP`）須附 `node sim.js` 結果，RTP 目標依上文「Changing odds」（normal ≈ 95–100% all-bet、easy ~115–125%、hard ~75–85%）；視覺效果（flourish、win tier、hold lamps 動畫）不得寫入分數或判定狀態。
+- 存檔不變量：`save()` 將已付押注折入 stored CREDIT；動畫期間 `roundPersist` 凍結局初 WIN/bingo；bingo 依每 step 的 `step.board` 套用，不得提前套用最終盤面。
+
+### 時區
+- 涉及日期／時間的顯示、存檔時間（`savedAt`）與紀錄一律以 `Asia/Taipei` 為準；不得假設 UTC 或瀏覽器本機時區即為台灣時間，跨日時界須以台北日期判定。
+
+### 成本閘門
+- 本專案為純靜態、無 build、無相依套件、無 CDN／外部字體；新增付費服務、外部 API 或會產生費用的相依，須先經 Roy 明確同意，不得逕行加入。
+- 遊戲分數僅為虛擬分數（fake play credit），保留「娛樂用／虛擬分數」聲明；不得加入真實金流或可兌換價值的機制。
+- 未獲使用者明確要求時不代為 deploy（GitHub Pages／Cloudflare Workers 皆同，見上文「部署」）。
+
+### 權限／刪除 fail-closed
+- 每個動作先經 `why.*()` 判定且動作函式本身重查（鍵盤／console 路徑亦同）；`state.busy` 在任何 `await` 前同步設定。判定不通過就阻擋並以 `toast()` 說明原因，不得先執行再補救。
+- 洗分、重設分數等破壞性操作須經 `confirmBox()` 確認；設定載入／匯入一律經 `validateSettings()` 夾值與修復，無效值不得直接套用。
+- QA hook `window.__xiaomali` 完整功能僅限 localhost 或 `?debug=1`；不得在正式站台開放可改分數／設定的除錯入口。
+- `CLOUDFLARE_API_TOKEN` 僅能由環境變數提供，禁止寫入 repo，或出現在 commit／PR／log／對話中。
+
+### 測試／合併流程
+- 合併前至少跑：`node --test tests/` 與 `node sim.js`（RTP 範圍、鎖燈規則、JP 凍結等斷言，任一失敗 exit 1）；改機率或判定邏輯時附上 sim 結果。
+- 本 repo 目前沒有啟用的 GitHub Actions workflow：CI 範本在 `ci/github-actions-ci.yml`（尚未搬到 `.github/workflows/`），審查時不得宣稱「CI 已綠」；以本機上述指令的實際結果為準。Playwright e2e（`tests/e2e/`）不在 CI 內，涉及中獎慶祝動畫的變更另行手動跑並註明。
+- UI 變更核對 iPhone 16 Pro Max 直式 430×932 與橫式版面：不裁切 safe-area、無頁面捲動、觸控目標 ≥ 44px；實機才能驗證的項目（觸覺回饋、靜音、發熱）須在 PR 註明未驗證，不得宣稱已通過。
