@@ -163,6 +163,7 @@ Agent 約束：
 3. `small` weight is the main house-edge lever (more ×3 stops → lower RTP). Stages stack on top of classic lights.
 4. Settings UI exposes presets + 中彩／連跑／JP rates + weight sliders + volumes — prefer those for player-facing knobs.
 5. Slot bonus pays only when the matched symbol was bet. Bingo detects all completed lines before clearing cells.
+
 ## Code Review Rules
 
 審查 PR 時逐項核對；下列只列本 repo 已驗證的規則（來源：本檔上文與 `README.md`），未在程式／文件證實的數字或流程不要當成既定規則引用。
