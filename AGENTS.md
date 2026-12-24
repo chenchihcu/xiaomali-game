@@ -3,7 +3,7 @@
 ## What this is
 「小瑪莉」fruit-machine web game with Running-Light / Pachislot / Medal / Bingo
 plus Lucky Wheel / Gacha / Sic Bo / Pachinko / Ball-draw / Roulette stage overlays. **Pure static** (HTML/CSS/vanilla JS), no build, no dependencies.
-Deployed as-is to GitHub Pages from repo root, and to Cloudflare Workers static assets (https://xiaomali-game.chihfu-chen-tw.workers.dev/ — no wrangler config in repo; Cloudflare generates one with `assets.directory: "."`; `.assetsignore` keeps `.git`/docs out). Fake play credit only. Keep cabinet UI.
+Deployed as-is to GitHub Pages from repo root, and to Cloudflare Workers static assets (https://xiaomali-game.chihfu-chen-tw.workers.dev/ — `wrangler.jsonc` in repo root with `assets.directory: "."`; Workers Builds auto-deploys `main` and builds PR previews; `.assetsignore` keeps `.git`/docs out). Fake play credit only. Keep cabinet UI.
 
 Live: https://chenchihcu.github.io/xiaomali-game/
 Repo: https://github.com/chenchihcu/xiaomali-game
@@ -18,6 +18,7 @@ Repo: https://github.com/chenchihcu/xiaomali-game
 | `game.js` | UI: light FX, reels + slot stop-feel, FEVER/bingo, **cabinet stage overlays** (wheel/gacha/sicbo/pachinko/draw/roulette), flourishes, settings. Animates engine steps only. |
 | `sim.js` | `node sim.js [rounds]` balance check (not loaded in browser). Also prints HOLD lock-bonus RTP contribution / trigger / fill rate and a rules self-check. |
 | `icon*`, `manifest.webmanifest` | PWA-ish home screen (no service worker). |
+| `wrangler.jsonc`, `.assetsignore` | Cloudflare Workers Builds config (static assets from repo root; merge to `main` auto-deploys, PRs get preview builds) and the upload exclusion list (`.git`, `*.md`, tooling, `wrangler.jsonc` itself). |
 
 ## Settings (localStorage `xiaomali.settings.v1`)
 - `preset`: `easy` \| `normal` \| `hard` \| `custom`
@@ -120,7 +121,7 @@ node sim.js 50000          # RTP / hit / LUCKY / JP rates per preset
 
 ## 部署（給 AI／維護者）
 
-純靜態站點，無 build；遊戲原始碼變更後若要更新 Cloudflare，在 **repo 根目錄** 手動部署（repo 內沒有 wrangler 設定檔；Wrangler 以 `--assets .` 上傳根目錄，`.assetsignore` 排除 `.git`、文件與工具檔）。
+純靜態站點，無 build。Cloudflare Workers 已接 Workers Builds 自動部署：merge／push 到 `main` 後自動部署正式站，PR 會產生 Preview build。設定檔 `wrangler.jsonc` 在 repo 根目錄（`name: xiaomali-game`、`compatibility_date: 2026-10-01`、`assets.directory: "."`、`previews: {}`）；`.assetsignore` 排除 `.git`、`*.md` 文件與工具檔，`wrangler.jsonc` 本身亦在排除清單內、不會被當靜態資產上傳。
 
 | 目標 | URL |
 |---|---|
@@ -131,7 +132,7 @@ node sim.js 50000          # RTP / hit / LUCKY / JP rates per preset
 
 **API 權杖**：僅能透過環境變數 `CLOUDFLARE_API_TOKEN` 提供；**禁止**寫入 repo、禁止在 commit／PR／log／對話中列印或貼上 token 值。
 
-手動部署 Workers 靜態資產（執行前請確認本機已設定 `CLOUDFLARE_API_TOKEN`）：
+手動部署 Workers 靜態資產（僅自動部署不可用、且使用者明確要求時作為備援；下列旗標與 `wrangler.jsonc` 內容一致，執行前請確認本機已設定 `CLOUDFLARE_API_TOKEN`）：
 
 ```bash
 CLOUDFLARE_ACCOUNT_ID=85d4c471e237f8ed4f932dac0c4aa18a \
@@ -140,8 +141,8 @@ npx wrangler deploy --name xiaomali-game --assets . --compatibility-date 2026-10
 ```
 
 Agent 約束：
-- 未獲使用者明確要求時，不要代為 deploy；若需部署，使用上列指令與帳戶 ID，勿改 game 程式碼來「配合部署」。
-- GitHub Pages 若已接 repo 自動發布，Workers 需另依上列指令同步（兩端 URL 不同，皆可能需更新）。
+- merge 到 `main` 即觸發 Workers 正式站自動部署、PR 觸發 Preview build；未獲使用者明確要求時，不要 merge、也不要手動 deploy。勿改 game 程式碼來「配合部署」。
+- GitHub Pages 與 Workers 皆由 `main` 自動發布（兩端 URL 不同）；merge 後兩端都會更新，不需再手動同步 Workers。
 
 ## Conventions
 - Build-free: no bundler, framework, CDN, or external fonts.
